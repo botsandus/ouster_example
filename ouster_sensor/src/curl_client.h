@@ -33,6 +33,13 @@ class CurlClient : public ouster::sdk::sensor::HttpClient {
         curl_easy_setopt(curl_handle_, CURLOPT_WRITEFUNCTION,
                          &CurlClient::write_memory_callback);
         curl_easy_setopt(curl_handle_, CURLOPT_WRITEDATA, this);
+        // Sensor firmware >= 4.0 redirects the HTTP API to HTTPS with a
+        // self-signed certificate: follow the redirect (preserving the
+        // request method and body) and skip certificate verification.
+        curl_easy_setopt(curl_handle_, CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(curl_handle_, CURLOPT_POSTREDIR, CURL_REDIR_POST_ALL);
+        curl_easy_setopt(curl_handle_, CURLOPT_SSL_VERIFYPEER, 0L);
+        curl_easy_setopt(curl_handle_, CURLOPT_SSL_VERIFYHOST, 0L);
     }
 
     // Copy Constructor
